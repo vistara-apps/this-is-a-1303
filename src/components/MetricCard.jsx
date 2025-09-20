@@ -1,40 +1,43 @@
 import React from 'react';
-import { TrendingUp, TrendingDown } from 'lucide-react';
+import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
 
-export default function MetricCard({ metric }) {
-  const isPositive = metric.trend === 'up';
-  const changeColor = metric.name === 'Churn Rate' 
-    ? (isPositive ? 'text-red-400' : 'text-green-400')
-    : (isPositive ? 'text-green-400' : 'text-red-400');
+const MetricCard = ({ 
+  title, 
+  value, 
+  trend, 
+  trendValue, 
+  variant = 'singleValue',
+  className = '' 
+}) => {
+  const getTrendIcon = () => {
+    if (trend === 'up') return <TrendingUp className="h-4 w-4 text-green-600" />;
+    if (trend === 'down') return <TrendingDown className="h-4 w-4 text-red-600" />;
+    return <Minus className="h-4 w-4 text-gray-400" />;
+  };
+
+  const getTrendColor = () => {
+    if (trend === 'up') return 'text-green-600';
+    if (trend === 'down') return 'text-red-600';
+    return 'text-gray-400';
+  };
 
   return (
-    <div className="bg-dark-surface rounded-lg p-6 border border-dark-border shadow-card hover:shadow-modal transition-shadow">
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="text-sm font-medium text-dark-text-secondary">{metric.name}</h3>
-        {isPositive ? (
-          <TrendingUp className="w-4 h-4 text-green-400" />
-        ) : (
-          <TrendingDown className="w-4 h-4 text-red-400" />
-        )}
+    <div className={`card p-lg ${className}`}>
+      <div className="flex items-center justify-between mb-sm">
+        <h3 className="text-sm font-medium text-text-secondary">{title}</h3>
+        {variant === 'withTrend' && getTrendIcon()}
       </div>
       
-      <div className="space-y-2">
-        <p className="text-2xl font-bold text-dark-text-primary">{metric.value}</p>
-        <p className={`text-sm font-medium ${changeColor}`}>
-          {metric.change} from last month
-        </p>
-      </div>
-
-      {/* Mini chart */}
-      <div className="mt-4 h-8 flex items-end space-x-1">
-        {metric.data.map((value, index) => (
-          <div
-            key={index}
-            className="flex-1 bg-accent opacity-60 rounded-sm"
-            style={{ height: `${(value / Math.max(...metric.data)) * 100}%` }}
-          />
-        ))}
+      <div className="flex items-baseline space-x-sm">
+        <span className="text-2xl font-bold text-text-primary">{value}</span>
+        {variant === 'withTrend' && trendValue && (
+          <span className={`text-sm font-medium ${getTrendColor()}`}>
+            {trendValue}
+          </span>
+        )}
       </div>
     </div>
   );
-}
+};
+
+export default MetricCard;
